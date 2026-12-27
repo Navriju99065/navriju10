@@ -1,0 +1,689 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#7657ed">
+<title>365 Days Tracker</title>
+
+<style>
+
+.day-number {
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.day-year-number {
+    font-size: 10px;
+    color: var(--accent);
+    font-weight: bold;
+}
+
+.day.completed .day-year-number {
+    color: #087c56;
+}
+
+:root {
+ --bg:#f4f5fb;
+ --card:#fff;
+ --text:#24243a;
+ --muted:#858ba3;
+ --accent:#7657ed;
+ --green:#16b987;
+ --border:#e8e9f1;
+}
+body.dark {
+ --bg:#111426;
+ --card:#1c2138;
+ --text:#f5f5ff;
+ --muted:#a1a7c0;
+ --border:#303650;
+}
+* {box-sizing:border-box}
+body {
+ margin:0;
+ padding:16px;
+ background:var(--bg);
+ color:var(--text);
+ font-family:Arial,sans-serif;
+}
+.container {max-width:850px;margin:auto}
+header {
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:20px;
+}
+.logo {font-size:25px;font-weight:800}
+.logo span {color:var(--accent)}
+button,select {
+ border:1px solid var(--border);
+ border-radius:10px;
+ padding:11px 13px;
+ background:var(--card);
+ color:var(--text);
+ font-size:14px;
+ cursor:pointer;
+}
+.hero {
+ background:linear-gradient(135deg,#7054ed,#aa7cf8);
+ color:white;
+ padding:25px;
+ border-radius:20px;
+ margin-bottom:16px;
+}
+.hero h1 {margin:0 0 10px;font-size:26px}
+.hero p {margin:0;line-height:1.5}
+.card {
+ background:var(--card);
+ border:1px solid var(--border);
+ border-radius:16px;
+ padding:18px;
+ margin-bottom:15px;
+}
+.stats {
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:10px;
+}
+.stat h2 {margin:0 0 7px;font-size:24px}
+.stat p {margin:0;color:var(--muted);font-size:12px}
+.progress-info {
+ display:flex;
+ justify-content:space-between;
+ margin-bottom:12px;
+ font-weight:bold;
+ font-size:14px;
+}
+.progress {
+ height:12px;
+ background:var(--border);
+ border-radius:20px;
+ overflow:hidden;
+}
+.progress-fill {
+ height:100%;
+ width:0;
+ background:linear-gradient(90deg,#7657ed,#16b987);
+ transition:.3s;
+}
+.month-head {
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:10px;
+ margin-bottom:16px;
+}
+.month-head h2 {margin:0;font-size:20px}
+.month-nav {display:flex;gap:6px;align-items:center}
+.month-nav select {min-width:120px}
+.month-stats {
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:8px;
+ margin-bottom:18px;
+}
+.month-stat {
+ background:var(--bg);
+ padding:13px 8px;
+ border-radius:10px;
+}
+.month-stat strong {display:block;font-size:20px;margin-bottom:5px}
+.month-stat span {font-size:11px;color:var(--muted)}
+.calendar {
+ display:grid;
+ grid-template-columns:repeat(7,minmax(0,1fr));
+ gap:7px;
+}
+.weekday {
+ text-align:center;
+ color:var(--muted);
+ font-size:12px;
+ font-weight:bold;
+ padding:8px 0;
+}
+.day {
+ min-width:0;
+ min-height:76px;
+ background:var(--bg);
+ border:1px solid var(--border);
+ border-radius:11px;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ align-items:center;
+ gap:9px;
+ cursor:pointer;
+}
+.day.empty {visibility:hidden}
+.day.completed {
+ background:#e1fff2;
+ border-color:#9ae4c8;
+ color:#087c56;
+}
+body.dark .day.completed {
+ background:#174239;
+ border-color:#287b62;
+ color:#70e4b7;
+}
+.day.today {outline:2px solid var(--accent)}
+.day-number {font-size:15px;font-weight:bold}
+.day input {
+ width:21px;
+ height:21px;
+ accent-color:var(--green);
+ cursor:pointer;
+}
+.actions {
+ display:flex;
+ flex-wrap:wrap;
+ gap:8px;
+}
+.actions button {flex:1}
+.primary {background:var(--accent);color:white}
+.danger {color:#e34c4c;background:#fff0f0}
+.status {
+ display:flex;
+ align-items:center;
+ gap:7px;
+ font-size:13px;
+ color:var(--muted);
+ margin-top:12px;
+}
+.status-dot {
+ width:9px;height:9px;
+ background:var(--green);
+ border-radius:50%;
+}
+.note {
+ color:var(--muted);
+ font-size:12px;
+ line-height:1.6;
+ margin-top:13px;
+}
+footer {
+ text-align:center;
+ color:var(--muted);
+ font-size:12px;
+ padding:15px;
+}
+@media(max-width:500px) {
+ body {padding:10px}
+ .hero {padding:21px}
+ .hero h1 {font-size:22px}
+ .card {padding:13px 9px}
+ .stats {grid-template-columns:repeat(2,1fr)}
+ .stat h2 {font-size:22px}
+ .month-head h2 {font-size:17px}
+ .calendar {gap:4px}
+ .day {min-height:62px;border-radius:8px;gap:7px}
+ .day-number {font-size:13px}
+ .day input {width:19px;height:19px}
+ .weekday {font-size:10px}
+ .month-stat {padding:11px 5px}
+ .month-stat strong {font-size:18px}
+ .month-stat span {font-size:10px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+ <div class="logo">365<span>Days.</span></div>
+ <button onclick="toggleTheme()">🌙 Theme</button>
+</header>
+
+<div class="hero">
+ <h1>✨ Your 365 Days Challenge</h1>
+ <p>Every day matters. Keep moving towards your goals!</p>
+</div>
+
+<div class="card stats">
+ <div class="stat">
+  <h2 id="done">0</h2>
+  <p>Completed</p>
+ </div>
+ <div class="stat">
+  <h2 id="left">365</h2>
+  <p>Remaining</p>
+ </div>
+ <div class="stat">
+  <h2 id="percent">0%</h2>
+  <p>Progress</p>
+ </div>
+ <div class="stat">
+  <h2 id="total">365</h2>
+  <p>Total Days</p>
+ </div>
+</div>
+
+<div class="card">
+ <div class="progress-info">
+  <span>🏆 Yearly Progress</span>
+  <span id="progressText">0 / 365</span>
+ </div>
+ <div class="progress">
+  <div class="progress-fill" id="progressBar"></div>
+ </div>
+</div>
+
+<div class="card">
+
+ <div class="month-head">
+  <h2>📅 Monthly Calendar</h2>
+  <div class="month-nav">
+   <button onclick="moveMonth(-1)">❮</button>
+   <select id="monthSelect" onchange="changeMonth()"></select>
+   <button onclick="moveMonth(1)">❯</button>
+  </div>
+ </div>
+
+ <div class="month-stats">
+  <div class="month-stat">
+   <strong id="mDone">0</strong>
+   <span>Completed</span>
+  </div>
+  <div class="month-stat">
+   <strong id="mLeft">31</strong>
+   <span>Remaining</span>
+  </div>
+  <div class="month-stat">
+   <strong id="mPercent">0%</strong>
+   <span>Monthly Progress</span>
+  </div>
+ </div>
+
+ <div class="calendar" id="calendar"></div>
+
+ <div class="status">
+  <span class="status-dot" id="statusDot"></span>
+  <span id="saveStatus">Loading your data...</span>
+ </div>
+
+</div>
+
+<div class="card">
+ <h3 style="margin-top:0">💾 Data Backup</h3>
+ <div class="actions">
+  <button class="primary" onclick="downloadBackup()">⬇ Backup</button>
+  <button onclick="document.getElementById('backupFile').click()">⬆ Restore</button>
+  <button class="danger" onclick="resetYear()">Reset Year</button>
+  <input type="file" id="backupFile" accept=".json" hidden onchange="restoreBackup(event)">
+ </div>
+ <p class="note">
+  Your data is saved automatically in your browser.
+  Download a backup regularly to protect your progress.
+  Restoring a backup merges it with your existing data.
+ </p>
+</div>
+
+<footer>Made with ❤️ | 365 Days Challenge</footer>
+
+</div>
+
+<script>
+const DB_NAME = "My365DaysDatabase";
+const STORE = "dailyProgress";
+
+const months = [
+ "January","February","March","April","May","June",
+ "July","August","September","October","November","December"
+];
+
+let db;
+let data = {};
+let year = new Date().getFullYear();
+let month = new Date().getMonth();
+
+const $ = id => document.getElementById(id);
+
+function setStatus(message, error=false) {
+ $("saveStatus").textContent=message;
+ $("statusDot").style.background=error?"#e34c4c":"#16b987";
+}
+
+function openDatabase() {
+ return new Promise((resolve,reject)=>{
+  if(!("indexedDB" in window)) {
+   reject(new Error("IndexedDB unavailable"));
+   return;
+  }
+
+  const request=indexedDB.open(DB_NAME,1);
+
+  request.onupgradeneeded=()=>{
+   const database=request.result;
+   if(!database.objectStoreNames.contains(STORE)) {
+    database.createObjectStore(STORE,{keyPath:"id"});
+   }
+  };
+
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error);
+ });
+}
+
+function dbReadAll() {
+ return new Promise((resolve,reject)=>{
+  const transaction=db.transaction(STORE,"readonly");
+  const request=transaction.objectStore(STORE).getAll();
+
+  
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error);
+ });
+}
+
+function dbSave(key,value) {
+ return new Promise((resolve,reject)=>{
+  const transaction=db.transaction(STORE,"readwrite");
+  const store=transaction.objectStore(STORE);
+
+  if(value) store.put({id:key,completed:true});
+  else store.delete(key);
+
+  transaction.oncomplete=()=>resolve();
+  transaction.onerror=()=>reject(transaction.error);
+  transaction.onabort=()=>reject(transaction.error);
+ });
+}
+
+async function saveDay(key,checked) {
+ setStatus("Saving...");
+
+ // Save immediately as a backup in localStorage.
+ try {
+  if(checked) data[key]=true;
+  else delete data[key];
+
+  localStorage.setItem("365_fallback",JSON.stringify(data));
+ } catch(error) {
+  setStatus("Local storage unavailable",true);
+ }
+
+ // Save in IndexedDB.
+ try {
+  await dbSave(key,checked);
+  setStatus("Saved ✓");
+ } catch(error) {
+  setStatus("Backup saved locally",true);
+ }
+}
+
+async function initialize() {
+ try {
+  db=await openDatabase();
+
+  const records=await dbReadAll();
+
+  records.forEach(record=>{
+   data[record.id]=true;
+  });
+
+  // Merge localStorage backup with IndexedDB.
+  try {
+   const backup=JSON.parse(localStorage.getItem("365_fallback")||"{}");
+   if(backup && typeof backup==="object" && !Array.isArray(backup)) {
+    Object.keys(backup).forEach(key=>{
+     if(backup[key]===true) data[key]=true;
+    });
+   }
+  } catch(error) {}
+
+  // Sync merged data back into IndexedDB.
+  for(const key of Object.keys(data)) {
+   await dbSave(key,true);
+  }
+
+  // Request persistent browser storage when supported.
+  if(navigator.storage && navigator.storage.persist) {
+   navigator.storage.persist().catch(()=>{});
+  }
+
+  setStatus("Your data is loaded ✓");
+ } catch(error) {
+  try {
+   data=JSON.parse(localStorage.getItem("365_fallback")||"{}");
+  } catch(e) {
+   data={};
+  }
+  setStatus("Local backup mode",true);
+ }
+
+ renderCalendar();
+}
+
+function keyFor(y,m,d) {
+ return `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+}
+
+function daysInMonth(y,m) {
+ return new Date(y,m+1,0).getDate();
+}
+
+function yearTotal(y) {
+ return new Date(y,11,31).getDate() +
+  Array.from({length:11},(_,i)=>daysInMonth(y,i)).reduce((a,b)=>a+b,0);
+}
+
+function countDone(y,m=null) {
+ return Object.keys(data).filter(key=>{
+  const p=key.split("-").map(Number);
+  return p[0]===y && data[key]===true &&
+   (m===null || p[1]===m+1);
+ }).length;
+}
+
+function setupMonths() {
+ $("monthSelect").innerHTML="";
+ months.forEach((name,i)=>{
+  const option=document.createElement("option");
+  option.value=i;
+  option.textContent=name;
+  $("monthSelect").appendChild(option);
+ });
+}
+
+function renderCalendar() {
+ const cal=$("calendar");
+ cal.innerHTML="";
+
+ ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(name=>{
+  const div=document.createElement("div");
+  div.className="weekday";
+  div.textContent=name;
+  cal.appendChild(div);
+ });
+
+ const first=new Date(year,month,1).getDay();
+ const total=daysInMonth(year,month);
+
+ for(let i=0;i<first;i++) {
+  const empty=document.createElement("div");
+  empty.className="day empty";
+  cal.appendChild(empty);
+ }
+
+ const today=new Date();
+ const todayKey=keyFor(today.getFullYear(),today.getMonth(),today.getDate());
+
+ for(let d=1;d<=total;d++) {
+  const key=keyFor(year,month,d);
+  const checked=data[key]===true;
+
+  const cell=document.createElement("label");
+  cell.className="day";
+  if(checked) cell.classList.add("completed");
+  if(key===todayKey) cell.classList.add("today");
+
+ const yearNumber = getYearDayNumber(year, month, d);
+
+const number = document.createElement("span");
+number.className = "day-number";
+number.textContent = d;
+
+const dayCount = document.createElement("span");
+dayCount.className = "day-year-number";
+dayCount.textContent = "Day " + yearNumber;
+
+  const checkbox=document.createElement("input");
+  checkbox.type="checkbox";
+  checkbox.checked=checked;
+  checkbox.setAttribute("aria-label",`Day ${d} ${months[month]}`);
+
+  checkbox.addEventListener("change",async()=>{
+   const value=checkbox.checked;
+
+   cell.classList.toggle("completed",value);
+   updateStats();
+
+   await saveDay(key,value);
+  });
+
+cell.append(number,dayCount,checkbox);
+  cal.appendChild(cell);
+ }
+
+ $("monthSelect").value=month;
+ updateStats();
+}
+
+function updateStats() {
+ const total=yearTotal(year);
+ const done=countDone(year);
+ const percent=(done/total*100).toFixed(1);
+
+ $("done").textContent=done;
+ $("left").textContent=total-done;
+ $("percent").textContent=percent+"%";
+ $("total").textContent=total;
+ $("progressText").textContent=`${done} / ${total}`;
+ $("progressBar").style.width=percent+"%";
+
+ const mt=daysInMonth(year,month);
+ const md=countDone(year,month);
+ $("mDone").textContent=md;
+ $("mLeft").textContent=mt-md;
+ $("mPercent").textContent=(md/mt*100).toFixed(1)+"%";
+}
+
+function changeMonth() {
+ month=Number($("monthSelect").value);
+ renderCalendar();
+}
+
+function moveMonth(amount) {
+ month+=amount;
+ if(month<0) {month=11;year--;}
+ if(month>11) {month=0;year++;}
+ renderCalendar();
+}
+
+async function resetYear() {
+ if(!confirm(`Delete all progress for ${year}?`)) return;
+
+ const keys=Object.keys(data).filter(key=>key.startsWith(year+"-"));
+
+ for(const key of keys) {
+  delete data[key];
+  if(db) {
+   try { await dbSave(key,false); } catch(e) {}
+  }
+ }
+
+ try {
+  localStorage.setItem("365_fallback",JSON.stringify(data));
+ } catch(e) {}
+
+ renderCalendar();
+ setStatus("Year reset successfully");
+}
+
+function downloadBackup() {
+ const backup={
+  app:"365 Days Tracker",
+  version:1,
+  data:data
+ };
+
+ const blob=new Blob([JSON.stringify(backup,null,2)],{
+  type:"application/json"
+ });
+
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="365-days-backup.json";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+function restoreBackup(event) {
+ const file=event.target.files[0];
+ if(!file) return;
+
+ const reader=new FileReader();
+
+ reader.onload=async()=>{
+  try {
+   const backup=JSON.parse(reader.result);
+   if(!backup.data || typeof backup.data!=="object" || Array.isArray(backup.data))
+    throw new Error("Invalid");
+
+   if(!confirm("Restore and merge this backup?")) return;
+
+   for(const [key,value] of Object.entries(backup.data)) {
+    if(/^\d{4}-\d{2}-\d{2}$/.test(key) && value===true) {
+     const [y,m,d]=key.split("-").map(Number);
+     const date=new Date(y,m-1,d);
+
+     if(date.getFullYear()===y && date.getMonth()===m-1 && date.getDate()===d) {
+      data[key]=true;
+      if(db) await dbSave(key,true);
+     }
+    }
+   }
+
+   localStorage.setItem("365_fallback",JSON.stringify(data));
+   renderCalendar();
+   setStatus("Backup restored ✓");
+   alert("Your backup has been restored!");
+  } catch(error) {
+   alert("Invalid backup file.");
+  }
+  event.target.value="";
+ };
+
+ reader.readAsText(file);
+}
+
+function toggleTheme() {
+ document.body.classList.toggle("dark");
+ localStorage.setItem(
+  "365_theme",
+  document.body.classList.contains("dark")?"dark":"light"
+ );
+}
+
+if(localStorage.getItem("365_theme")==="dark") {
+ document.body.classList.add("dark");
+}
+function getYearDayNumber(y, m, d) {
+    const start = new Date(y, 0, 1);
+    const current = new Date(y, m, d);
+
+    return Math.floor(
+        (current - start) / 86400000
+    ) + 1;
+}
+
+setupMonths();
+initialize();
+</script>
+
+</body>
+</html>
